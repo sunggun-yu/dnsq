@@ -61,8 +61,8 @@ html.dark ::-webkit-scrollbar-thumb {
 .ns-toggle {
     display: inline-flex;
     flex-shrink: 0;
-    padding: 4px;
-    margin: -4px;
+    padding: 8px;
+    margin: -8px;
     border-radius: 4px;
     cursor: pointer;
 }

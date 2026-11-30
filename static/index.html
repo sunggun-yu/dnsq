@@ -242,7 +242,7 @@
             </h2>
             <div class="flex gap-1">
               <button
-                onclick="expandAll()"
+                onclick="setAllOpen(this, true)"
                 title="Expand all"
                 class="p-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 dark:text-zinc-500 transition-colors"
               >
@@ -261,7 +261,7 @@
                 </svg>
               </button>
               <button
-                onclick="collapseAll()"
+                onclick="setAllOpen(this, false)"
                 title="Collapse all"
                 class="p-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 dark:text-zinc-500 transition-colors"
               >

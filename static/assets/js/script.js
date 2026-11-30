@@ -151,6 +151,7 @@ async function lookupHosts() {
 function displayResults(data) {
   const resultsDiv = document.getElementById("results");
   resultsDiv.innerHTML = "";
+  resultsDiv.style.minHeight = "";
 
   const resultsSection = document.getElementById("resultsSection");
 
@@ -193,7 +194,7 @@ function displayResults(data) {
     handle.addEventListener("dragend", onDragEnd);
     const toggle = header.querySelector(".ns-toggle");
     toggle.setAttribute("aria-label", `Toggle results for ${nsResult.nameserver}`);
-    toggle.addEventListener("click", () => setCardOpen(wrapper, toggle.getAttribute("aria-expanded") !== "true"));
+    toggle.addEventListener("click", () => toggleCard(wrapper, toggle));
     card.appendChild(header);
 
     // If nameserver has an error, show error state instead of table
@@ -411,12 +412,28 @@ function onDragEnd() {
   }
 }
 
-function expandAll() {
-  document.querySelectorAll("#results .ns-draggable").forEach((c) => setCardOpen(c, true));
+// Run a change that can shorten the page, without letting anchor (the button
+// that was clicked) move from under the pointer when the scroll gets clamped.
+function keepInPlace(anchor, change) {
+  const results = document.getElementById("results");
+  const top = anchor.getBoundingClientRect().top;
+  change();
+
+  const shift = anchor.getBoundingClientRect().top - top;
+  if (shift > 0) {
+    results.style.minHeight = `${results.offsetHeight + shift}px`;
+    window.scrollBy({ top: shift, behavior: "instant" });
+  }
 }
 
-function collapseAll() {
-  document.querySelectorAll("#results .ns-draggable").forEach((c) => setCardOpen(c, false));
+function toggleCard(card, toggle) {
+  keepInPlace(toggle, () => setCardOpen(card, toggle.getAttribute("aria-expanded") !== "true"));
+}
+
+function setAllOpen(btn, open) {
+  keepInPlace(btn, () => {
+    document.querySelectorAll("#results .ns-draggable").forEach((c) => setCardOpen(c, open));
+  });
 }
 
 // ── Shareable URL ──────────────────────────────────────
