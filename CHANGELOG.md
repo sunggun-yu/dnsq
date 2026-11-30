@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.3](https://github.com/sunggun-yu/dnsq/compare/v2.0.2...v2.0.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* **ui:** keep collapse buttons under the pointer ([2864b72](https://github.com/sunggun-yu/dnsq/commit/2864b72c5e47822ca53f235faee548e6f0c61339))
+
 ## [2.0.2](https://github.com/sunggun-yu/dnsq/compare/v2.0.1...v2.0.2) (2026-11-30)
 
 
