@@ -35,10 +35,10 @@ html.dark ::-webkit-scrollbar-thumb {
 }
 
 /* Accordion chevron rotation */
-details[open] .accordion-chevron {
+.ns-toggle[aria-expanded="true"] .accordion-chevron {
     transform: rotate(0deg);
 }
-details:not([open]) .accordion-chevron {
+.ns-toggle[aria-expanded="false"] .accordion-chevron {
     transform: rotate(-90deg);
 }
 .accordion-chevron {
@@ -55,6 +55,39 @@ details:not([open]) .accordion-chevron {
 }
 .ns-draggable:hover .drag-handle {
     opacity: 1;
+}
+
+/* Collapse button */
+.ns-toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+    padding: 4px;
+    margin: -4px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.ns-toggle:hover {
+    background-color: rgba(127, 127, 127, 0.2);
+}
+.ns-hidden {
+    display: none;
+}
+
+/* Drag only by the handle; everything else is selectable text */
+.ns-header,
+.ns-body {
+    cursor: text;
+    user-select: text;
+}
+.drag-handle {
+    cursor: grab;
+    user-select: none;
+}
+.drag-handle:active {
+    cursor: grabbing;
+}
+.ns-header .ns-toggle {
+    cursor: pointer;
 }
 
 /* Dragging state */

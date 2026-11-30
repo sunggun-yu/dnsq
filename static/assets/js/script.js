@@ -167,48 +167,52 @@ function displayResults(data) {
   resultsDiv.addEventListener("drop", onContainerDrop);
 
   data.results.forEach((nsResult) => {
-    // Draggable wrapper
+    // Reorderable card; only the drag handle starts a drag so all text stays selectable
     const wrapper = document.createElement("div");
     wrapper.className = "ns-draggable";
-    wrapper.draggable = true;
-    wrapper.addEventListener("dragstart", onDragStart);
-    wrapper.addEventListener("dragend", onDragEnd);
 
-    // Accordion using <details> — open by default
-    const details = document.createElement("details");
-    details.open = true;
-    details.className = "rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden";
+    // Card — open by default
+    const card = document.createElement("div");
+    card.className = "rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden";
 
-    // Summary (accordion header + drag handle)
-    const summary = document.createElement("summary");
-    summary.className = "px-4 py-2.5 flex items-center gap-2 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors";
-    summary.innerHTML = `
-      <span class="drag-handle cursor-grab active:cursor-grabbing text-zinc-300 dark:text-zinc-600 hover:text-zinc-500 dark:hover:text-zinc-400 mr-1 flex-shrink-0" title="Drag to reorder">
+    // Header: drag handle, collapse button, nameserver
+    const header = document.createElement("div");
+    header.className = "ns-header px-4 py-2.5 flex items-center gap-2";
+    header.innerHTML = `
+      <span draggable="true" class="drag-handle cursor-grab active:cursor-grabbing text-zinc-300 dark:text-zinc-600 hover:text-zinc-500 dark:hover:text-zinc-400 mr-1 flex-shrink-0" title="Drag to reorder">
         <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="8" y2="6.01"/><line x1="16" y1="6" x2="16" y2="6.01"/><line x1="8" y1="12" x2="8" y2="12.01"/><line x1="16" y1="12" x2="16" y2="12.01"/><line x1="8" y1="18" x2="8" y2="18.01"/><line x1="16" y1="18" x2="16" y2="18.01"/></svg>
       </span>
-      <svg class="w-3 h-3 text-zinc-400 dark:text-zinc-500 transition-transform flex-shrink-0 accordion-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      <button type="button" class="ns-toggle" aria-expanded="true">
+        <svg class="w-3 h-3 text-zinc-400 dark:text-zinc-500 transition-transform flex-shrink-0 accordion-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
       <svg class="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
       <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Nameserver</span>
       <span class="text-sm font-mono text-zinc-900 dark:text-zinc-100">${escapeHtml(nsResult.nameserver)}</span>`;
-    details.appendChild(summary);
+    const handle = header.querySelector(".drag-handle");
+    handle.addEventListener("dragstart", onDragStart);
+    handle.addEventListener("dragend", onDragEnd);
+    const toggle = header.querySelector(".ns-toggle");
+    toggle.setAttribute("aria-label", `Toggle results for ${nsResult.nameserver}`);
+    toggle.addEventListener("click", () => setCardOpen(wrapper, toggle.getAttribute("aria-expanded") !== "true"));
+    card.appendChild(header);
 
     // If nameserver has an error, show error state instead of table
     if (nsResult.error) {
-      details.className = "rounded-lg border border-red-200 dark:border-red-800/60 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden";
+      card.className = "rounded-lg border border-red-200 dark:border-red-800/60 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden";
       const errorDiv = document.createElement("div");
-      errorDiv.className = "border-t border-red-200 dark:border-red-800/60 bg-red-50 dark:bg-red-950/30 px-4 py-3 flex items-center gap-2";
+      errorDiv.className = "ns-body border-t border-red-200 dark:border-red-800/60 bg-red-50 dark:bg-red-950/30 px-4 py-3 flex items-center gap-2";
       errorDiv.innerHTML = `
         <svg class="w-4 h-4 text-red-500 dark:text-red-400 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         <span class="text-sm text-red-600 dark:text-red-400">${escapeHtml(nsResult.error)}</span>`;
-      details.appendChild(errorDiv);
-      wrapper.appendChild(details);
+      card.appendChild(errorDiv);
+      wrapper.appendChild(card);
       resultsDiv.appendChild(wrapper);
       return;
     }
 
     // Table wrapper
     const tableWrapper = document.createElement("div");
-    tableWrapper.className = "overflow-x-auto border-t border-zinc-200 dark:border-zinc-800";
+    tableWrapper.className = "ns-body overflow-x-auto border-t border-zinc-200 dark:border-zinc-800";
 
     const table = document.createElement("table");
     table.className = "ns-table w-full text-sm";
@@ -297,8 +301,8 @@ function displayResults(data) {
     table.appendChild(thead);
     table.appendChild(tbody);
     tableWrapper.appendChild(table);
-    details.appendChild(tableWrapper);
-    wrapper.appendChild(details);
+    card.appendChild(tableWrapper);
+    wrapper.appendChild(card);
     resultsDiv.appendChild(wrapper);
   });
 }
@@ -323,6 +327,13 @@ function getTypeBadgeClass(type) {
   }
 }
 
+// ── Collapse / Expand ──────────────────────────────────
+
+function setCardOpen(card, open) {
+  card.querySelector(".ns-toggle").setAttribute("aria-expanded", String(open));
+  card.querySelector(".ns-body").classList.toggle("ns-hidden", !open);
+}
+
 // ── Drag and Drop ──────────────────────────────────────
 
 let draggedEl = null;
@@ -337,17 +348,21 @@ function getDropIndicator() {
 }
 
 function onDragStart(e) {
-  draggedEl = this;
+  const card = this.closest(".ns-draggable");
+  draggedEl = card;
   requestAnimationFrame(() => {
-    this.classList.add("dragging");
+    if (draggedEl === card) card.classList.add("dragging");
   });
   e.dataTransfer.effectAllowed = "move";
+  // Show the whole card as the drag image, not just the handle
+  const rect = card.getBoundingClientRect();
+  e.dataTransfer.setDragImage(card, e.clientX - rect.left, e.clientY - rect.top);
 }
 
 function onContainerDragOver(e) {
+  if (!draggedEl) return; // e.g. selected text being dragged
   e.preventDefault();
   e.dataTransfer.dropEffect = "move";
-  if (!draggedEl) return;
 
   const target = e.target.closest(".ns-draggable");
   if (!target || target === draggedEl) {
@@ -374,8 +389,8 @@ function onContainerDragOver(e) {
 }
 
 function onContainerDrop(e) {
-  e.preventDefault();
   if (!draggedEl) return;
+  e.preventDefault();
 
   const indicator = getDropIndicator();
   if (indicator.parentNode) {
@@ -397,11 +412,11 @@ function onDragEnd() {
 }
 
 function expandAll() {
-  document.querySelectorAll("#results details").forEach((d) => (d.open = true));
+  document.querySelectorAll("#results .ns-draggable").forEach((c) => setCardOpen(c, true));
 }
 
 function collapseAll() {
-  document.querySelectorAll("#results details").forEach((d) => (d.open = false));
+  document.querySelectorAll("#results .ns-draggable").forEach((c) => setCardOpen(c, false));
 }
 
 // ── Shareable URL ──────────────────────────────────────
