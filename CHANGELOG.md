@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/sunggun-yu/dnsq/compare/v2.0.0...v2.0.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **ui:** make result card text selectable ([09f28d8](https://github.com/sunggun-yu/dnsq/commit/09f28d8f34f09fc55200b243566e92faf741c870))
+
 ## [2.0.0](https://github.com/sunggun-yu/dnsq/compare/v1.5.0...v2.0.0) (2026-04-13)
 
 
