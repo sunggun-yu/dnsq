@@ -38,3 +38,8 @@ go.work.sum
 
 dist/
 bin/
+
+# Share project skills only; the rest of .claude is local
+!.claude/
+.claude/*
+!.claude/skills/

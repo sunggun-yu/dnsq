@@ -49,3 +49,8 @@ Lookups need real network DNS. Prefer unit tests that do not hit the network (e.
 - **CI:** only a Snyk check runs on PRs; nothing compiles or tests the code. The release workflow runs on pushes to `main`. Run the commands above locally before merging.
 - **Dependencies:** Dependabot opens update PRs. Before merging one: `go mod tidy`, `go build ./...`, `go vet ./...`, `go test ./...`, and a quick manual CLI + server smoke test (commands above).
 - Keep the Go version in `go.mod` compatible with the one in `release.yaml` (`^1.25`).
+
+## Release workflow
+
+- release-please opens the release PR and writes its version and notes; don't draft or edit them. Squash-merge it to release.
+- After merging, verify the release with the `dnsq-release-verify` skill (`.claude/skills/dnsq-release-verify/`).
