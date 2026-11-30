@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.2](https://github.com/sunggun-yu/dnsq/compare/v2.0.1...v2.0.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **ui:** keep include-default in shared links ([1221202](https://github.com/sunggun-yu/dnsq/commit/1221202b4e794f05866a04f101383b5e7d23c3f5))
+
 ## [2.0.1](https://github.com/sunggun-yu/dnsq/compare/v2.0.0...v2.0.1) (2026-11-30)
 
 
