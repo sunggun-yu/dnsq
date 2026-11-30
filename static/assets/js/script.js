@@ -427,9 +427,7 @@ function updateShareableUrl(hosts, nameservers, includeDefault, includeAAAA) {
   if (nameservers) {
     url.searchParams.set("nameservers", nameservers);
   }
-  if (!includeDefault) {
-    url.searchParams.set("includeDefault", "false");
-  }
+  url.searchParams.set("includeDefault", String(includeDefault));
   if (includeAAAA) {
     url.searchParams.set("includeAAAA", "true");
   }
@@ -530,18 +528,18 @@ function loadFromUrl() {
     document.getElementById("nameserverInput").value = nameservers;
   }
 
+  // Enable the include-default switch first; a disabled switch can't be set
+  updateIncludeDefaultState();
+
   const includeDefault = params.get("includeDefault");
-  if (includeDefault === "false") {
-    setSwitchState(document.getElementById("includeDefault"), false);
+  if (includeDefault === "true" || includeDefault === "false") {
+    setSwitchState(document.getElementById("includeDefault"), includeDefault === "true");
   }
 
   const includeAAAA = params.get("includeAAAA");
   if (includeAAAA === "true") {
     setSwitchState(document.getElementById("includeAAAA"), true);
   }
-
-  // Update include-default toggle state based on nameserver input
-  updateIncludeDefaultState();
 
   if (hosts) {
     lookupHosts();
